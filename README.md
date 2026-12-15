@@ -1,4 +1,4 @@
-\# ダックアスロン - duckathlon -
+# ダックアスロン - duckathlon -
 
 
 
@@ -8,49 +8,49 @@
 
 
 
-\## Game
+## Game
 
 
 
-\- 2D横視点
+- 2D横視点
 
-\- オンライン対戦（最大5人）
+- オンライン対戦（最大5人）
 
-\- 地上・水上・空中の移動
+- 地上・水上・空中の移動
 
-\- 攻撃・防御・回避
+- 攻撃・防御・回避
 
-\- HP・スタミナシステム
-
-
-
-\## Environment
+- HP・スタミナシステム
 
 
 
-\- Java 21
-
-\- Java Swing
-
-\- Java2D
-
-\- TCP Socket
+## Environment
 
 
 
-\## Directory
+- Java 21
+
+- Java Swing
+
+- Java2D
+
+- TCP Socket
 
 
 
-\- `src/` Javaソースコード
-
-\- `assets/` 画像・音声素材
-
-\- `docs/` 設計書・開発資料
+## Directory
 
 
 
-\## Development
+- `src/` Javaソースコード
+
+- `assets/` 画像・音声素材
+
+- `docs/` 設計書・開発資料
+
+
+
+## Development
 
 
 
