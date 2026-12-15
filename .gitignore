@@ -1,0 +1,31 @@
+
+# Java
+*.class
+*.log
+
+# Build
+/bin/
+/out/
+/build/
+/target/
+
+# Eclipse workspace
+.metadata/
+
+# Other IDE
+.idea/
+*.iml
+
+# Temporary files
+*.tmp
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
