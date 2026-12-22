@@ -13,18 +13,21 @@ public class GameWorld {
 
     // ゲームの初期設定
     public GameWorld() {
-        duck = new Duck(120, 400);
+        duck = new Duck(Duck.START_X, 400);
         course = new Course();
     }
 
     // ゲームの状態を更新する
     public void update(boolean left, boolean right,
-                       boolean jump, int width, int height) {
+                    boolean jump, int width, int height) {
 
         groundY = height - 85;
 
         duck.update(left, right, jump,
                     groundY, course, height);
+
+        // 障害物との衝突判定
+        checkCollision();
 
         updateCamera(width);
     }
@@ -72,15 +75,78 @@ public class GameWorld {
 
         g.dispose();
 
+        // HPゲージ
+        drawHp(g2);
+
         // 操作説明
         g2.setColor(Color.BLACK);
-        g2.drawString("A / D : Move", 20, 30);
-        g2.drawString("W / SPACE : Jump", 20, 50);
+        g2.drawString("A / D : Move", 20, 85);
+        g2.drawString("W / SPACE : Jump", 20, 105);
 
         // 復活待ちの表示
         if (duck.isRespawning()) {
+
             g2.drawString("復活までお待ちください",
-                          width / 2 - 65, height / 2);
+                        width / 2 - 65, height / 2);
         }
+    }
+
+    // 障害物との衝突判定
+    private void checkCollision() {
+
+        if (duck.isRespawning()) {
+            return;
+        }
+
+        Obstacle[] obstacles = course.getObstacles();
+
+        for (int i = 0; i < obstacles.length; i++) {
+
+            Obstacle obstacle = obstacles[i];
+
+            if (duck.getBounds().intersects(
+                    obstacle.getBounds(groundY))) {
+
+                duck.damage(obstacle.getDamage());
+            }
+        }
+    }
+
+
+    // HPゲージを描画する
+    private void drawHp(Graphics2D g) {
+
+        int x = 20;
+        int y = 20;
+        int width = 200;
+        int height = 20;
+
+        int hp = duck.getHp();
+        int maxHp = duck.getMaxHp();
+
+        // 残りHPに応じてゲージの長さを計算する
+        int hpWidth = width * hp / maxHp;
+
+        // 背景
+        g.setColor(new Color(65, 65, 65));
+        g.fillRect(x, y, width, height);
+
+        // 残りHPによって色を変更する
+        if (hp > 50) {
+            g.setColor(new Color(85, 190, 85));
+        } else if (hp > 20) {
+            g.setColor(new Color(241, 139, 0));
+        } else {
+            g.setColor(new Color(220, 60, 60));
+        }
+
+        g.fillRect(x, y, hpWidth, height);
+
+        // 枠線
+        g.setColor(Color.BLACK);
+        g.drawRect(x, y, width, height);
+
+        // HPの数値
+        g.drawString("HP " + hp + " / " + maxHp, x, y + 37);
     }
 }

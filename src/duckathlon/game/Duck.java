@@ -3,6 +3,7 @@ package duckathlon.game;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
+import java.awt.Rectangle;
 
 public class Duck {
 
@@ -36,9 +37,21 @@ public class Duck {
     private boolean onGround;
     private boolean facingRight = true;
 
+
+    // HPに関する設定
+    private static final int MAX_HP = 100;
+    private static final int INVINCIBLE_TIME = 60;
+
+    // スタート地点
+    public static final int START_X = 120;
+
     // HPとスタミナ
-    private int hp = 100;
+    private int hp = MAX_HP;
     private double stamina = 100;
+
+    // ダメージ後の無敵時間
+    private int invincibleTimer;
+
 
     // コンストラクタ
     public Duck(double x, double y) {
@@ -47,19 +60,36 @@ public class Duck {
     }
 
     // あひるの状態を更新する
-    public void update(boolean left, boolean right,
-                    boolean jump, int groundY,
-                    Course course, int screenHeight) {
+    public void update(boolean left, boolean right, boolean jump, int groundY, Course course, int screenHeight) {
 
-        // 復活待ちの間は操作できない
+        // 復活待ちの処理
         if (respawnTimer > 0) {
+
             respawnTimer--;
 
             if (respawnTimer == 0) {
-                respawn(course.getRespawnX(), groundY);
+
+                // HPが0の場合はスタート地点から復活
+                if (hp <= 0) {
+
+                    hp = MAX_HP;
+                    respawn(START_X, groundY);
+
+                } else {
+
+                    // 穴に落ちた場合
+                    respawn(course.getRespawnX(), groundY);
+                }
+
+                invincibleTimer = INVINCIBLE_TIME;
             }
 
             return;
+        }
+
+        // 無敵時間を減らす
+        if (invincibleTimer > 0) {
+            invincibleTimer--;
         }
 
         // 地形に応じて移動速度を変更する
@@ -146,6 +176,46 @@ public class Duck {
     }
 
 
+    // ダメージを受ける
+    public void damage(int amount) {
+
+        // 無敵時間中と復活待ちはダメージを受けない
+        if (invincibleTimer > 0 || respawnTimer > 0) {
+            return;
+        }
+
+        hp -= amount;
+
+        // HPが0になった場合
+        if (hp <= 0) {
+
+            hp = 0;
+            respawnTimer = RESPAWN_TIME;
+
+        } else {
+
+            invincibleTimer = INVINCIBLE_TIME;
+        }
+    }
+
+    //最大HPを取得するメソッド
+    public int getMaxHp() {
+        return MAX_HP;
+    }
+
+    // あひるの当たり判定
+    public Rectangle getBounds() {
+
+        return new Rectangle(
+            (int)x + 8,
+            (int)y + 5,
+            WIDTH - 16,
+            HEIGHT - 5
+        );
+    }
+
+
+
     // あひるを描画する
     public void draw(Graphics2D g2) {
 
@@ -155,6 +225,13 @@ public class Duck {
         if (respawnTimer > 0) {
             return;
         }
+
+        // 無敵時間中は点滅させる
+        if (invincibleTimer > 0 &&
+            (invincibleTimer / 5) % 2 == 0) {
+            return;
+        }
+        
 
         // 左向きの場合は左右反転する
         if (!facingRight) {

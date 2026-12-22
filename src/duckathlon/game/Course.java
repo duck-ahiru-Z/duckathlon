@@ -16,6 +16,28 @@ public class Course {
     private static final int HOLE_START = 2100;
     private static final int HOLE_END = 2220;
 
+    // コース上の障害物
+    private Obstacle[] obstacles;
+
+    // 障害物を配置する
+    public Course() {
+
+        obstacles = new Obstacle[] {
+            new Obstacle(450, Obstacle.ROCK),
+            new Obstacle(680, Obstacle.SPIKE),
+            new Obstacle(1650, Obstacle.ROCK),
+            new Obstacle(1880, Obstacle.SPIKE),
+            new Obstacle(2450, Obstacle.ROCK),
+            new Obstacle(2700, Obstacle.SPIKE),
+            new Obstacle(2950, Obstacle.ROCK)
+        };
+    }
+
+    // 障害物の一覧を取得する
+    public Obstacle[] getObstacles() {
+        return obstacles;
+    }
+
     // コースの長さを取得する
     public int getWidth() {
         return WIDTH;
@@ -68,6 +90,12 @@ public class Course {
              x < WATER_END - 30; x += 80) {
 
             g.fillRect(x, groundY + 15, 25, 3);
+        }
+
+        // 障害物を描画する
+        for (int i = 0; i < obstacles.length; i++) {
+
+            obstacles[i].draw(g, groundY);
         }
     }
 
