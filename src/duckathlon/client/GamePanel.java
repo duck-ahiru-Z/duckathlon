@@ -4,12 +4,15 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import duckathlon.game.GameWorld;
+import duckathlon.network.GameClient;
 
 public class GamePanel extends JPanel {
 
     private GameWorld world;
     private InputHandler inputHandler;
     private Timer timer;
+    // サーバーとの通信を管理する
+    private final GameClient client = new GameClient();
 
     public GamePanel() {
         // 画面の基本設定
@@ -38,15 +41,25 @@ public class GamePanel extends JPanel {
             }
         });
 
+        // サーバーとの通信を開始する
+        client.start();
+
+        // ゲームの更新を開始する
         timer.start();
     }
 
     @Override
     protected void paintComponent(Graphics g) {
+
         super.paintComponent(g);
 
         Graphics2D g2 = (Graphics2D) g;
 
+        // ゲーム画面の描画
         world.draw(g2, getWidth(), getHeight());
+
+        // 接続状況の表示
+        g2.setColor(Color.BLACK);
+        g2.drawString(client.getStatus(), 20, 135);
     }
 }

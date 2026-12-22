@@ -25,7 +25,7 @@ public class Obstacle {
         if (type == ROCK) {
             width = 50;
             height = 40;
-            damage = 20;
+            damage = 0;
         }
 
         if (type == SPIKE) {
@@ -90,5 +90,10 @@ public class Obstacle {
     // ダメージ量を取得する
     public int getDamage() {
         return damage;
+    }
+
+    // 足場として利用できる障害物か判定する
+    public boolean isSolid() {
+        return type == ROCK;
     }
 }
