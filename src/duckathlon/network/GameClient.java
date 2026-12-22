@@ -2,23 +2,69 @@ package duckathlon.network;
 
 import java.io.*;
 import java.net.Socket;
+import javax.swing.SwingUtilities;
+import duckathlon.game.GameWorld;
 
 public class GameClient extends Thread {
 
-    // プレイヤーの接続状態を管理する（1～5を使用）
+    // プレイヤーの接続状態
     private final boolean[] players = new boolean[6];
 
-    // 自分のプレイヤー番号
     private int myId;
 
-    // ゲーム画面に表示する接続状況
+    private final GameWorld world;
+
+    // 最新の移動情報
+    private volatile String latestMove;
+
+    // 接続状況
     private volatile String status = "接続中";
+
+    public GameClient(GameWorld world) {
+        this.world = world;
+    }
 
     public String getStatus() {
         return status;
     }
 
-    // サーバーに接続する
+    // 最新の座標を保存する
+    public void setMove(String move) {
+        latestMove = move;
+    }
+
+    // 一定間隔で位置情報を送信する
+    private void sendLoop(Socket socket) {
+
+        try {
+
+            PrintWriter out = new PrintWriter(
+                socket.getOutputStream(), true
+            );
+
+            while (!socket.isClosed()) {
+
+                String move = latestMove;
+
+                if (move != null) {
+
+                    out.println(move);
+
+                    if (out.checkError()) {
+                        return;
+                    }
+                }
+
+                // 50ミリ秒ごとに送信する
+                Thread.sleep(50);
+            }
+
+        } catch (IOException | InterruptedException e) {
+            return;
+        }
+    }
+
+    // サーバーとの通信
     @Override
     public void run() {
 
@@ -28,13 +74,24 @@ public class GameClient extends Thread {
 
             String line;
 
-            // サーバーからの受信待ち
             while ((line = in.readLine()) != null) {
 
-                // 満員の場合
                 if (line.equals("FULL")) {
                     status = "満員です";
                     return;
+                }
+
+                // 接続が受理されたら送信を開始する
+                if (line.matches("WELCOME [1-5]") && myId == 0) {
+
+                    new Thread(new Runnable() {
+
+                        @Override
+                        public void run() {
+                            sendLoop(socket);
+                        }
+
+                    }).start();
                 }
 
                 receive(line);
@@ -44,16 +101,49 @@ public class GameClient extends Thread {
 
         } catch (IOException e) {
 
-            status = myId == 0 ? "接続できません" : "通信が切れました";
+            status = myId == 0
+                ? "接続できません"
+                : "通信が切れました";
+
+        } finally {
+
+            // 切断後は相手のあひるを削除する
+            SwingUtilities.invokeLater(() -> {
+
+                for (int i = 1; i <= 5; i++) {
+                    world.removeOther(i);
+                }
+            });
         }
     }
 
-    // サーバーから受信したメッセージを処理する
+    // 受信したメッセージを処理する
     private void receive(String line) {
 
         String[] data = line.split(" ");
 
-        // メッセージの形式とプレイヤー番号を確認する
+        // 移動情報を受信した場合
+        if (line.matches("MOVE [1-5] [0-9]{1,4} -?[0-9]{1,4}")) {
+
+            int sender = Integer.parseInt(data[1]);
+
+            // 自分自身と未参加のプレイヤーは除外する
+            if (sender == myId || !players[sender]) {
+                return;
+            }
+
+            int x = Integer.parseInt(data[2]);
+            int y = Integer.parseInt(data[3]);
+
+            // ゲーム画面側で位置を更新する
+            SwingUtilities.invokeLater(
+                () -> world.moveOther(sender, x, y)
+            );
+
+            return;
+        }
+
+        // 接続に関する命令の形式を確認する
         if (data.length != 2 || !data[1].matches("[1-5]")) {
             return;
         }
@@ -73,13 +163,18 @@ public class GameClient extends Thread {
 
             case "LEAVE":
                 players[id] = false;
+
+                SwingUtilities.invokeLater(
+                    () -> world.removeOther(id)
+                );
+
                 break;
 
             default:
                 return;
         }
 
-        // 接続中のプレイヤー一覧を作成する
+        // 接続中のプレイヤー一覧
         String list = "";
 
         for (int i = 1; i <= 5; i++) {

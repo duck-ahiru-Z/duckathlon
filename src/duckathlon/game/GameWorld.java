@@ -6,6 +6,10 @@ import java.awt.Graphics2D;
 public class GameWorld {
 
     private Duck duck;
+
+    // 他のプレイヤーのあひる
+    private final Duck[] others = new Duck[6];
+
     private Course course;
 
     private int groundY;
@@ -70,7 +74,35 @@ public class GameWorld {
         // コース
         course.draw(g, groundY, height);
 
-        // あひる
+        // 他のプレイヤーを描画する
+        Graphics2D remote = (Graphics2D) g.create();
+
+        // 地面を基準とした座標に変換する
+        remote.translate(0, groundY);
+
+        for (int i = 1; i <= 5; i++) {
+
+            Duck other = others[i];
+
+            if (other == null) {
+                continue;
+            }
+
+            other.draw(remote);
+
+            // プレイヤー番号を表示する
+            remote.setColor(Color.BLACK);
+
+            remote.drawString(
+                i + "P",
+                (int)other.getX(),
+                (int)other.getY() - 8
+            );
+        }
+
+        remote.dispose();
+
+        // 自分のあひるを最後に描画する
         duck.draw(g);
 
         g.dispose();
@@ -148,5 +180,25 @@ public class GameWorld {
 
         // HPの数値
         g.drawString("HP " + hp + " / " + maxHp, x, y + 37);
+    }
+
+
+    // 自分の位置情報を通信メッセージに変換する
+    public String moveMessage() {
+
+        return "MOVE " + (int)duck.getX()
+            + " " + ((int)duck.getY() - groundY);
+    }
+
+    // 他のプレイヤーの位置を更新する
+    public void moveOther(int id, int x, int y) {
+
+        others[id] = new Duck(x, y);
+    }
+
+    // 退出したプレイヤーを削除する
+    public void removeOther(int id) {
+
+        others[id] = null;
     }
 }

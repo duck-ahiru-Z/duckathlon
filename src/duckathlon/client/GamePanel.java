@@ -12,7 +12,7 @@ public class GamePanel extends JPanel {
     private InputHandler inputHandler;
     private Timer timer;
     // サーバーとの通信を管理する
-    private final GameClient client = new GameClient();
+    private final GameClient client;
 
     public GamePanel() {
         // 画面の基本設定
@@ -29,7 +29,9 @@ public class GamePanel extends JPanel {
 
         // ゲームの更新処理 16ミリ秒ごとに処理を実施　約60回/秒
         timer = new Timer(16, new ActionListener() {
+
             public void actionPerformed(ActionEvent e) {
+
                 world.update(
                     inputHandler.isLeftPressed(),
                     inputHandler.isRightPressed(),
@@ -37,11 +39,18 @@ public class GamePanel extends JPanel {
                     getWidth(),
                     getHeight()
                 );
+
+                // 最新の位置情報を通信側に渡す
+                client.setMove(world.moveMessage());
+
                 repaint();
             }
         });
 
+
+
         // サーバーとの通信を開始する
+        client = new GameClient(world);
         client.start();
 
         // ゲームの更新を開始する

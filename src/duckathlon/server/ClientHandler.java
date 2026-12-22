@@ -16,10 +16,7 @@ public class ClientHandler extends Thread {
     private PrintWriter out;
 
     // 通信の初期設定
-    public ClientHandler(Socket socket,
-                         int playerId,
-                         GameServer server)
-                         throws IOException {
+    public ClientHandler(Socket socket, int playerId, GameServer server) throws IOException {
 
         this.socket = socket;
         this.playerId = playerId;
@@ -66,10 +63,29 @@ public class ClientHandler extends Thread {
     }
 
     // 受信したメッセージを処理する
-    private void receive(String message) {
+// クライアントから受信したメッセージを処理する
+private void receive(String message) {
 
-        // 今後、移動情報などの処理を追加する
+    // MOVE命令の形式を確認する
+    if (!message.matches("MOVE [0-9]{1,4} -?[0-9]{1,4}")) {
+        return;
     }
+
+    String[] data = message.split(" ");
+
+    int x = Integer.parseInt(data[1]);
+    int y = Integer.parseInt(data[2]);
+
+    // 座標の範囲を確認する
+    if (x > 3200 || y < -200 || y > 1000) {
+        return;
+    }
+
+    // プレイヤー番号を付けて全員に送信する
+    server.broadcast(
+        "MOVE " + playerId + " " + x + " " + y
+    );
+}
 
     // クライアントにメッセージを送信する
     public void send(String message) {

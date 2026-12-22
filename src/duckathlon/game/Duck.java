@@ -306,4 +306,9 @@ public class Duck {
     public boolean isRespawning() {
         return respawnTimer > 0;
     }
+
+    // あひるのY座標を取得する
+    public double getY() {
+        return y;
+    }
 }
