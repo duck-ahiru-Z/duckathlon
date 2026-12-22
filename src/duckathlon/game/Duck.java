@@ -35,7 +35,7 @@ public class Duck {
 
     // あひるの状態を更新する
     public void update(boolean left, boolean right,
-                       boolean jump, int groundY, int screenWidth) {
+                       boolean jump, int groundY, int courseWidth) {
 
         // 左右移動
         if (left && !right) {
@@ -48,13 +48,13 @@ public class Duck {
             facingRight = true;
         }
 
-        // 画面外に出ないようにする
+        // コースの外に出ないようにする。
         if (x < 0) {
             x = 0;
         }
 
-        if (screenWidth > 0 && x + WIDTH > screenWidth) {
-            x = screenWidth - WIDTH;
+        if (x + WIDTH > courseWidth) {
+            x = courseWidth - WIDTH;
         }
 
         // ジャンプ
@@ -139,5 +139,10 @@ public class Duck {
     // スタミナを取得する
     public double getStamina() {
         return stamina;
+    }
+
+    //あひるのx座標を取得する
+    public double getX() {
+        return x;
     }
 }
