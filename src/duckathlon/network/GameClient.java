@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.Socket;
 import javax.swing.SwingUtilities;
 import duckathlon.game.GameWorld;
+import duckathlon.common.GameConstants;
 
 public class GameClient extends Thread {
 
@@ -68,7 +69,7 @@ public class GameClient extends Thread {
     @Override
     public void run() {
 
-        try (Socket socket = new Socket("127.0.0.1", 50000);
+        try (Socket socket = new Socket("127.0.0.1", GameConstants.PORT);
              BufferedReader in = new BufferedReader(
                  new InputStreamReader(socket.getInputStream()))) {
 

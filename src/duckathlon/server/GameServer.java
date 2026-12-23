@@ -4,11 +4,9 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import duckathlon.common.GameConstants;
 
 public class GameServer {
-
-    // ポート番号
-    private static final int PORT = 50000;
 
     // 最大接続人数
     private static final int MAX_PLAYERS = 5;
@@ -27,7 +25,7 @@ public class GameServer {
     public void start() {
 
         try (ServerSocket serverSocket =
-                 new ServerSocket(PORT)) {
+                 new ServerSocket(GameConstants.PORT)) {
 
             System.out.println("サーバーを起動しました");
 
