@@ -108,11 +108,15 @@ public class GameClient extends Thread {
 
         } finally {
 
-            // 切断後は相手のあひるを削除する
-            SwingUtilities.invokeLater(() -> {
+            // 切断後は他のプレイヤーを画面から削除する
+            SwingUtilities.invokeLater(new Runnable() {
 
-                for (int i = 1; i <= 5; i++) {
-                    world.removeOther(i);
+                @Override
+                public void run() {
+
+                    for (int i = 1; i <= 5; i++) {
+                        world.removeOther(i);
+                    }
                 }
             });
         }
@@ -136,10 +140,14 @@ public class GameClient extends Thread {
             int x = Integer.parseInt(data[2]);
             int y = Integer.parseInt(data[3]);
 
-            // ゲーム画面側で位置を更新する
-            SwingUtilities.invokeLater(
-                () -> world.moveOther(sender, x, y)
-            );
+            // 受信した座標をゲーム画面に反映する
+            SwingUtilities.invokeLater(new Runnable() {
+
+                @Override
+                public void run() {
+                    world.moveOther(sender, x, y);
+                }
+            });
 
             return;
         }
@@ -165,9 +173,14 @@ public class GameClient extends Thread {
             case "LEAVE":
                 players[id] = false;
 
-                SwingUtilities.invokeLater(
-                    () -> world.removeOther(id)
-                );
+                // 退出したプレイヤーを画面から削除する
+                SwingUtilities.invokeLater(new Runnable() {
+
+                    @Override
+                    public void run() {
+                        world.removeOther(id);
+                    }
+                });
 
                 break;
 
