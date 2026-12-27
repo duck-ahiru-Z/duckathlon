@@ -6,6 +6,8 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
+import duckathlon.common.GameConstants;
+
 public class ClientHandler extends Thread {
 
     private Socket socket;
@@ -77,7 +79,8 @@ private void receive(String message) {
     int y = Integer.parseInt(data[2]);
 
     // 座標の範囲を確認する
-    if (x > 3200 || y < -200 || y > 1000) {
+    if (x > GameConstants.COURSE_WIDTH
+            || y < -200 || y > 1000) {
         return;
     }
 

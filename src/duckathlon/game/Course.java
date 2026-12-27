@@ -3,10 +3,9 @@ package duckathlon.game;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-public class Course {
+import duckathlon.common.GameConstants;
 
-    // コース全体の長さ
-    private static final int WIDTH = 3200;
+public class Course {
 
     // 水上区間
     private static final int WATER_START = 800;
@@ -40,7 +39,7 @@ public class Course {
 
     // コースの長さを取得する
     public int getWidth() {
-        return WIDTH;
+        return GameConstants.COURSE_WIDTH;
     }
 
     // 水上にいるか判定する
@@ -67,7 +66,7 @@ public class Course {
         drawGround(g, WATER_END, HOLE_START,
                    groundY, height);
 
-        drawGround(g, HOLE_END, WIDTH,
+        drawGround(g, HOLE_END, GameConstants.COURSE_WIDTH,
                    groundY, height);
 
         // 水
