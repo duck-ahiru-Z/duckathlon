@@ -62,27 +62,10 @@ public class Duck {
     // あひるの状態を更新する
     public void update(boolean left, boolean right, boolean jump, int groundY, Course course, int screenHeight) {
 
-        // 復活待ちの処理
+        // 復活待ち
         if (respawnTimer > 0) {
 
-            respawnTimer--;
-
-            if (respawnTimer == 0) {
-
-                // HPが0の場合はスタート地点から復活
-                if (hp <= 0) {
-
-                    hp = MAX_HP;
-                    respawn(START_X, groundY);
-
-                } else {
-
-                    // 穴に落ちた場合
-                    respawn(course.getRespawnX(), groundY);
-                }
-
-                invincibleTimer = INVINCIBLE_TIME;
-            }
+            updateRespawn(course, groundY);
 
             return;
         }
@@ -168,6 +151,29 @@ public class Duck {
 
         if (x + WIDTH > course.getWidth()) {
             x = course.getWidth() - WIDTH;
+        }
+    }
+
+    // 復活までの時間と復活地点を管理する
+    private void updateRespawn(Course course, int groundY) {
+
+        respawnTimer--;
+
+        if (respawnTimer == 0) {
+
+            if (hp <= 0) {
+
+                // HPが0の場合はスタート地点から復活
+                hp = MAX_HP;
+                respawn(START_X, groundY);
+
+            } else {
+
+                // 穴に落ちた場合は穴の手前から復活
+                respawn(course.getRespawnX(), groundY);
+            }
+
+            invincibleTimer = INVINCIBLE_TIME;
         }
     }
 
