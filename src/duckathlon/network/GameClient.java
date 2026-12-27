@@ -136,34 +136,14 @@ public class GameClient extends Thread {
         return id <= GameConstants.MAX_PLAYERS;
     }
 
-    // 受信したメッセージを処理する
+    // サーバーから受信したメッセージを処理する
     private void receive(String line) {
 
         String[] data = line.split(" ");
 
-        // 移動情報を受信した場合
-        if (line.matches("MOVE [0-9]+ [0-9]{1,4} -?[0-9]{1,4}")
-                && validId(data[1])) {
-
-            int sender = Integer.parseInt(data[1]);
-
-            // 自分自身と未参加のプレイヤーは除外する
-            if (sender == myId || !players[sender]) {
-                return;
-            }
-
-            int x = Integer.parseInt(data[2]);
-            int y = Integer.parseInt(data[3]);
-
-            // 受信した座標をゲーム画面に反映する
-            SwingUtilities.invokeLater(new Runnable() {
-
-                @Override
-                public void run() {
-                    world.moveOther(sender, x, y);
-                }
-            });
-
+        // 移動情報
+        if (line.startsWith("MOVE ")) {
+            receiveMove(line, data);
             return;
         }
 
@@ -188,7 +168,6 @@ public class GameClient extends Thread {
             case "LEAVE":
                 players[id] = false;
 
-                // 退出したプレイヤーを画面から削除する
                 SwingUtilities.invokeLater(new Runnable() {
 
                     @Override
@@ -203,7 +182,38 @@ public class GameClient extends Thread {
                 return;
         }
 
-        // 接続中のプレイヤー一覧
+        updateStatus();
+    }
+
+    // 他のプレイヤーの移動情報を処理する
+    private void receiveMove(String line, String[] data) {
+
+        if (line.matches("MOVE [0-9]+ [0-9]{1,4} -?[0-9]{1,4}")
+                && validId(data[1])) {
+
+            int sender = Integer.parseInt(data[1]);
+
+            // 自分と未参加のプレイヤーは除外する
+            if (sender == myId || !players[sender]) {
+                return;
+            }
+
+            int x = Integer.parseInt(data[2]);
+            int y = Integer.parseInt(data[3]);
+
+            SwingUtilities.invokeLater(new Runnable() {
+
+                @Override
+                public void run() {
+                    world.moveOther(sender, x, y);
+                }
+            });
+        }
+    }
+
+    // 接続中のプレイヤー一覧を更新する
+    private void updateStatus() {
+
         String list = "";
 
         for (int i = 1; i < players.length; i++) {
