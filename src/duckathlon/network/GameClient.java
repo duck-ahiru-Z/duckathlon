@@ -9,7 +9,7 @@ import duckathlon.common.GameConstants;
 public class GameClient extends Thread {
 
     // プレイヤーの接続状態
-    private final boolean[] players = new boolean[6];
+    private final boolean[] players = new boolean[GameConstants.MAX_PLAYERS + 1];
 
     private int myId;
 
@@ -83,7 +83,9 @@ public class GameClient extends Thread {
                 }
 
                 // 接続が受理されたら送信を開始する
-                if (line.matches("WELCOME [1-5]") && myId == 0) {
+                if (line.startsWith("WELCOME ")
+                        && validId(line.substring(8))
+                        && myId == 0) {
 
                     new Thread(new Runnable() {
 
@@ -114,12 +116,24 @@ public class GameClient extends Thread {
                 @Override
                 public void run() {
 
-                    for (int i = 1; i <= 5; i++) {
+                    for (int i = 1; i < players.length; i++) {
                         world.removeOther(i);
                     }
                 }
             });
         }
+    }
+
+    // プレイヤー番号が正しいか確認する
+    private boolean validId(String value) {
+
+        if (!value.matches("[1-9][0-9]{0,8}")) {
+            return false;
+        }
+
+        int id = Integer.parseInt(value);
+
+        return id <= GameConstants.MAX_PLAYERS;
     }
 
     // 受信したメッセージを処理する
@@ -128,7 +142,8 @@ public class GameClient extends Thread {
         String[] data = line.split(" ");
 
         // 移動情報を受信した場合
-        if (line.matches("MOVE [1-5] [0-9]{1,4} -?[0-9]{1,4}")) {
+        if (line.matches("MOVE [0-9]+ [0-9]{1,4} -?[0-9]{1,4}")
+                && validId(data[1])) {
 
             int sender = Integer.parseInt(data[1]);
 
@@ -153,7 +168,7 @@ public class GameClient extends Thread {
         }
 
         // 接続に関する命令の形式を確認する
-        if (data.length != 2 || !data[1].matches("[1-5]")) {
+        if (data.length != 2 || !validId(data[1])) {
             return;
         }
 
@@ -191,7 +206,7 @@ public class GameClient extends Thread {
         // 接続中のプレイヤー一覧
         String list = "";
 
-        for (int i = 1; i <= 5; i++) {
+        for (int i = 1; i < players.length; i++) {
 
             if (players[i]) {
                 list += " " + i + "P";

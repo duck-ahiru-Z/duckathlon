@@ -3,12 +3,14 @@ package duckathlon.game;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
+import duckathlon.common.GameConstants;
+
 public class GameWorld {
 
     private Duck duck;
 
     // 他のプレイヤーのあひる
-    private final Duck[] others = new Duck[6];
+    private final Duck[] others = new Duck[GameConstants.MAX_PLAYERS + 1];
 
     private Course course;
 
@@ -80,7 +82,7 @@ public class GameWorld {
         // 地面を基準とした座標に変換する
         remote.translate(0, groundY);
 
-        for (int i = 1; i <= 5; i++) {
+        for (int i = 1; i < others.length; i++) {
 
             Duck other = others[i];
 

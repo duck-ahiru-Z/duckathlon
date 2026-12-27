@@ -8,12 +8,9 @@ import duckathlon.common.GameConstants;
 
 public class GameServer {
 
-    // 最大接続人数
-    private static final int MAX_PLAYERS = 5;
-
     // 接続中のプレイヤーを管理する
     private ClientHandler[] players =
-        new ClientHandler[MAX_PLAYERS];
+        new ClientHandler[GameConstants.MAX_PLAYERS];
 
     public static void main(String[] args) {
 
