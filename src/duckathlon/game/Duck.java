@@ -60,17 +60,18 @@ public class Duck {
     }
 
     // あひるの状態を更新する
-    public void update(boolean left, boolean right, boolean jump, int groundY, Course course, int screenHeight) {
+    public void update(boolean left, boolean right,
+                       boolean jump, int groundY,
+                       Course course, int screenHeight) {
 
         // 復活待ち
         if (respawnTimer > 0) {
 
             updateRespawn(course, groundY);
-
             return;
         }
 
-        // 無敵時間を減らす
+        // 無敵時間の更新
         if (invincibleTimer > 0) {
             invincibleTimer--;
         }
@@ -78,45 +79,10 @@ public class Duck {
         // 左右移動
         moveHorizontal(left, right, course);
 
-        // あひるの中心位置で地形を判定する
-        double centerX = x + WIDTH / 2.0;
+        // 上下移動
+        moveVertical(jump, groundY, course);
 
-        boolean water = course.isWater(centerX);
-        boolean hole = course.isHole(centerX);
-
-        // ジャンプ
-        if (jump && onGround) {
-            velocityY = JUMP_POWER;
-            onGround = false;
-            swimming = false;
-        }
-
-        // 重力
-        velocityY += GRAVITY;
-        y += velocityY;
-
-        onGround = false;
-        swimming = false;
-
-        // 穴以外の場所には足場がある
-        if (!hole) {
-
-            int floorY = groundY;
-
-            // 水上では体の一部を水に沈める
-            if (water) {
-                floorY += WATER_DEPTH;
-            }
-
-            if (y + HEIGHT >= floorY && velocityY >= 0) {
-                y = floorY - HEIGHT;
-                velocityY = 0;
-                onGround = true;
-                swimming = water;
-            }
-        }
-
-        // 画面下に落下した場合
+        // 画面下への落下
         if (y > screenHeight) {
             respawnTimer = RESPAWN_TIME;
         }
@@ -151,6 +117,53 @@ public class Duck {
 
         if (x + WIDTH > course.getWidth()) {
             x = course.getWidth() - WIDTH;
+        }
+    }
+
+    // ジャンプと落下、着地処理
+    private void moveVertical(boolean jump,
+                              int groundY,
+                              Course course) {
+
+        // あひるの中心位置で地形を判定する
+        double centerX = x + WIDTH / 2.0;
+
+        boolean water = course.isWater(centerX);
+        boolean hole = course.isHole(centerX);
+
+        // ジャンプ
+        if (jump && onGround) {
+
+            velocityY = JUMP_POWER;
+            onGround = false;
+            swimming = false;
+        }
+
+        // 重力
+        velocityY += GRAVITY;
+        y += velocityY;
+
+        onGround = false;
+        swimming = false;
+
+        // 穴以外には足場がある
+        if (!hole) {
+
+            int floorY = groundY;
+
+            if (water) {
+                floorY += WATER_DEPTH;
+            }
+
+            // 着地
+            if (y + HEIGHT >= floorY && velocityY >= 0) {
+
+                y = floorY - HEIGHT;
+                velocityY = 0;
+
+                onGround = true;
+                swimming = water;
+            }
         }
     }
 
