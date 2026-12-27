@@ -92,32 +92,8 @@ public class Duck {
             invincibleTimer--;
         }
 
-        // 地形に応じて移動速度を変更する
-        double speed = MOVE_SPEED;
-
-        if (swimming) {
-            speed = SWIM_SPEED;
-        }
-
         // 左右移動
-        if (left && !right) {
-            x -= speed;
-            facingRight = false;
-        }
-
-        if (right && !left) {
-            x += speed;
-            facingRight = true;
-        }
-
-        // コース外に出ないようにする
-        if (x < 0) {
-            x = 0;
-        }
-
-        if (x + WIDTH > course.getWidth()) {
-            x = course.getWidth() - WIDTH;
-        }
+        moveHorizontal(left, right, course);
 
         // あひるの中心位置で地形を判定する
         double centerX = x + WIDTH / 2.0;
@@ -160,6 +136,38 @@ public class Duck {
         // 画面下に落下した場合
         if (y > screenHeight) {
             respawnTimer = RESPAWN_TIME;
+        }
+    }
+
+    // 左右方向の移動
+    private void moveHorizontal(boolean left,
+                                boolean right,
+                                Course course) {
+
+        double speed = MOVE_SPEED;
+
+        // 水上では移動速度を下げる
+        if (swimming) {
+            speed = SWIM_SPEED;
+        }
+
+        if (left && !right) {
+            x -= speed;
+            facingRight = false;
+        }
+
+        if (right && !left) {
+            x += speed;
+            facingRight = true;
+        }
+
+        // コース外に出ないようにする
+        if (x < 0) {
+            x = 0;
+        }
+
+        if (x + WIDTH > course.getWidth()) {
+            x = course.getWidth() - WIDTH;
         }
     }
 
