@@ -195,7 +195,16 @@ public class GameWorld {
     // 他のプレイヤーの位置を更新する
     public void moveOther(int id, int x, int y) {
 
-        others[id] = new Duck(x, y);
+        // 初めて位置情報を受信した場合
+        if (others[id] == null) {
+
+            others[id] = new Duck(x, y);
+
+        } else {
+
+            // 既に存在する場合は座標のみ更新する
+            others[id].setPosition(x, y);
+        }
     }
 
     // 退出したプレイヤーを削除する

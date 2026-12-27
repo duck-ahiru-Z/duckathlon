@@ -59,6 +59,13 @@ public class Duck {
         this.y = y;
     }
 
+    // 通信で受信した座標を反映する
+    void setPosition(int x, int y) {
+
+        this.x = x;
+        this.y = y;
+    }
+
     // あひるの状態を更新する
     public void update(boolean left, boolean right,
                        boolean jump, int groundY,
