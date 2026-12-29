@@ -6,12 +6,15 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import duckathlon.common.GameConstants;
 
+
 public class GameServer {
 
     // 接続中のプレイヤーを管理する
     private ClientHandler[] players =
         new ClientHandler[GameConstants.MAX_PLAYERS];
 
+    private final GameRoom room = new GameRoom();
+    
     public static void main(String[] args) {
 
         GameServer server = new GameServer();
