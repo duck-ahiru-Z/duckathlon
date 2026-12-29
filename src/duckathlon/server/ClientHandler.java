@@ -89,7 +89,7 @@ private void receive(String message) {
         return;
     }
 
-    server.broadcast(
+    server.move(
         "MOVE " + playerId + " " + x + " " + y
     );
 }

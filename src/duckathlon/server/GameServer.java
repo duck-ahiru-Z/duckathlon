@@ -138,4 +138,13 @@ public class GameServer {
 
         broadcast("READY " + id);
     }
+
+
+    // レース中のみ移動情報を送信する
+    public synchronized void move(String message) {
+
+        if (room.running) {
+            broadcast(message);
+        }
+    }
 }

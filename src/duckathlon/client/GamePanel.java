@@ -30,21 +30,25 @@ public class GamePanel extends JPanel {
         // ゲームの更新処理 16ミリ秒ごとに処理を実施　約60回/秒
         timer = new Timer(16, new ActionListener() {
 
-            public void actionPerformed(ActionEvent e) {
+        public void actionPerformed(ActionEvent e) {
 
-                world.update(
-                    inputHandler.isLeftPressed(),
-                    inputHandler.isRightPressed(),
-                    inputHandler.consumeJumpRequest(),
-                    getWidth(),
-                    getHeight()
-                );
+            boolean running = client.isRunning();
+            boolean jump = inputHandler.consumeJumpRequest();
 
-                // 最新の位置情報を通信側に渡す
+            world.update(
+                running && inputHandler.isLeftPressed(),
+                running && inputHandler.isRightPressed(),
+                running && jump,
+                getWidth(),
+                getHeight()
+            );
+
+            if (running) {
                 client.setMove(world.moveMessage());
-
-                repaint();
             }
+
+            repaint();
+        }
         });
 
 
@@ -82,5 +86,15 @@ public class GamePanel extends JPanel {
         // 接続状況の表示
         g2.setColor(Color.BLACK);
         g2.drawString(client.getStatus(), 20, 135);
+
+        // 待機中の案内を表示する
+        g2.setFont(new Font("SansSerif", Font.BOLD, 28));
+
+        String guide = client.getGuide();
+
+        int x = (getWidth()
+                - g2.getFontMetrics().stringWidth(guide)) / 2;
+
+        g2.drawString(guide, x, 220);
     }
 }

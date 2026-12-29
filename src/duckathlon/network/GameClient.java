@@ -65,7 +65,7 @@ public class GameClient extends Thread {
 
                 String move = latestMove;
 
-                if (move != null) {
+                if (running && move != null) {
 
                     out.println(move);
 
@@ -127,6 +127,8 @@ public class GameClient extends Thread {
                 : "通信が切れました";
 
         } finally {
+            running = false;
+            guide = "";
 
             // 切断後は他のプレイヤーを画面から削除する
             SwingUtilities.invokeLater(new Runnable() {
