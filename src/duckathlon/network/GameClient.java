@@ -95,6 +95,13 @@ public class GameClient extends Thread {
 
             while ((line = in.readLine()) != null) {
 
+                if (line.equals("BUSY")) {
+
+                    status = "開始済みのため参加できません";
+
+                    return;
+                }
+
                 if (line.equals("FULL")) {
                     status = "満員です";
                     return;
@@ -160,6 +167,33 @@ public class GameClient extends Thread {
     private void receive(String line) {
 
         String[] data = line.split(" ");
+
+        // カウントダウン
+        if (line.matches("COUNT [1-3]")) {
+
+            guide = data[1];
+
+            return;
+        }
+
+        // 待機状態に戻る
+        if (line.equals("WAIT")) {
+
+            guide = "参加者を待っています";
+
+            return;
+        }
+
+        // レース開始
+        if (line.equals("START")) {
+
+            guide = "";
+            running = true;
+
+            updateStatus();
+
+            return;
+        }
 
         // 移動情報
         if (line.startsWith("MOVE ")) {

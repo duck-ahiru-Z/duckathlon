@@ -15,6 +15,8 @@ public class GameServer {
 
     private final GameRoom room = new GameRoom();
 
+    private Thread countdown;
+
     public static void main(String[] args) {
 
         GameServer server = new GameServer();
@@ -50,6 +52,19 @@ public class GameServer {
     private synchronized void addPlayer(Socket socket)
             throws IOException {
 
+        // カウントダウン開始後は参加できない
+        if (room.running || countdown != null) {
+
+            PrintWriter out =
+                new PrintWriter(socket.getOutputStream(), true);
+
+            out.println("BUSY");
+
+            socket.close();
+
+            return;
+        }
+        
         for (int i = 0; i < players.length; i++) {
 
             if (players[i] == null) {
@@ -105,16 +120,27 @@ public class GameServer {
     public synchronized void removePlayer(int playerId) {
 
         players[playerId - 1] = null;
-
         room.ready[playerId] = false;
 
         broadcast("LEAVE " + playerId);
 
+        checkStart();
+
         System.out.println(
             "プレイヤー" + playerId + "が退出しました"
         );
-    }
 
+        // 全員が退出したら次のレースに備える
+        for (ClientHandler player : players) {
+
+            if (player != null) {
+                return;
+            }
+        }
+
+        room.running = false;
+    }
+    
     // 接続中の全員にメッセージを送信する
     public synchronized void broadcast(String message) {
 
@@ -137,6 +163,8 @@ public class GameServer {
         room.ready[id] = true;
 
         broadcast("READY " + id);
+
+        checkStart();
     }
 
 
@@ -146,5 +174,80 @@ public class GameServer {
         if (room.running) {
             broadcast(message);
         }
+    }
+
+
+    // レースの開始条件を確認する
+    private void checkStart() {
+
+        if (room.running) {
+            return;
+        }
+
+        if (!room.canStart(players)) {
+
+            if (countdown != null) {
+
+                countdown.interrupt();
+                countdown = null;
+
+                broadcast("WAIT");
+            }
+
+            return;
+        }
+
+        if (countdown == null) {
+
+            countdown = new Thread(new Runnable() {
+
+                @Override
+                public void run() {
+
+                    try {
+
+                        for (int i = 3; i >= 0; i--) {
+
+                            if (!tick(i)) {
+                                return;
+                            }
+
+                            if (i > 0) {
+                                Thread.sleep(1000);
+                            }
+                        }
+
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                }
+            });
+
+            countdown.start();
+        }
+    }
+
+
+
+    private synchronized boolean tick(int seconds) {
+
+        // 中止されたカウントダウンは処理しない
+        if (Thread.currentThread() != countdown) {
+            return false;
+        }
+
+        if (seconds > 0) {
+
+            broadcast("COUNT " + seconds);
+
+        } else {
+
+            room.running = true;
+            countdown = null;
+
+            broadcast("START");
+        }
+
+        return true;
     }
 }
