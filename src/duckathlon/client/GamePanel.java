@@ -51,6 +51,18 @@ public class GamePanel extends JPanel {
 
         // サーバーとの通信を開始する
         client = new GameClient(world);
+
+        addKeyListener(new KeyAdapter() {
+
+            @Override
+            public void keyPressed(KeyEvent e) {
+
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    client.requestReady();
+                }
+            }
+        });
+
         client.start();
 
         // ゲームの更新を開始する

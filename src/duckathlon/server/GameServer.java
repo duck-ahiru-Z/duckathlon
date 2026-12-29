@@ -14,7 +14,7 @@ public class GameServer {
         new ClientHandler[GameConstants.MAX_PLAYERS];
 
     private final GameRoom room = new GameRoom();
-    
+
     public static void main(String[] args) {
 
         GameServer server = new GameServer();
@@ -75,6 +75,14 @@ public class GameServer {
                     }
                 }
 
+
+                // 既に準備が完了している参加者を通知する
+                for (int id = 1; id < room.ready.length; id++) {
+
+                    if (room.ready[id]) {
+                        player.send("READY " + id);
+                    }
+                }
                 player.start();
 
                 System.out.println(
@@ -98,6 +106,8 @@ public class GameServer {
 
         players[playerId - 1] = null;
 
+        room.ready[playerId] = false;
+
         broadcast("LEAVE " + playerId);
 
         System.out.println(
@@ -114,5 +124,18 @@ public class GameServer {
                 players[i].send(message);
             }
         }
+    }
+
+    
+    // プレイヤーを準備完了にする
+    public synchronized void ready(int id) {
+
+        if (room.running || room.ready[id]) {
+            return;
+        }
+
+        room.ready[id] = true;
+
+        broadcast("READY " + id);
     }
 }

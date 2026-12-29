@@ -5,4 +5,6 @@ public class DuckathlonClient {
         GameFrame frame = new GameFrame();
         frame.setVisible(true);
     }
+
+    
 }

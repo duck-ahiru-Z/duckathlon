@@ -68,6 +68,11 @@ public class ClientHandler extends Thread {
 // クライアントから受信したメッセージを処理する
 private void receive(String message) {
 
+    if (message.equals("READY")) {
+        server.ready(playerId);
+        return;
+    }
+
     // MOVE命令の形式を確認する
     if (!message.matches("MOVE [0-9]{1,4} -?[0-9]{1,4}")) {
         return;
@@ -84,7 +89,6 @@ private void receive(String message) {
         return;
     }
 
-    // プレイヤー番号を付けて全員に送信する
     server.broadcast(
         "MOVE " + playerId + " " + x + " " + y
     );

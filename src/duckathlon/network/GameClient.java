@@ -11,6 +11,15 @@ public class GameClient extends Thread {
     // プレイヤーの接続状態
     private final boolean[] players = new boolean[GameConstants.MAX_PLAYERS + 1];
 
+    // 各プレイヤーの準備状態
+    private final boolean[] ready =
+        new boolean[players.length];
+
+    private volatile boolean requested;
+    private volatile boolean running;
+
+    private volatile String guide = "";
+
     private int myId;
 
     private final GameWorld world;
@@ -34,6 +43,7 @@ public class GameClient extends Thread {
         latestMove = move;
     }
 
+
     // 一定間隔で位置情報を送信する
     private void sendLoop(Socket socket) {
 
@@ -43,7 +53,15 @@ public class GameClient extends Thread {
                 socket.getOutputStream(), true
             );
 
+            boolean sent = false;
+
+
             while (!socket.isClosed()) {
+
+                if (requested && !sent) {
+                    out.println("READY");
+                    sent = true;
+                }
 
                 String move = latestMove;
 
@@ -158,6 +176,7 @@ public class GameClient extends Thread {
 
             case "WELCOME":
                 myId = id;
+                guide = "Enterで準備完了";
                 players[id] = true;
                 break;
 
@@ -166,6 +185,7 @@ public class GameClient extends Thread {
                 break;
 
             case "LEAVE":
+                ready[id] = false;
                 players[id] = false;
 
                 SwingUtilities.invokeLater(new Runnable() {
@@ -175,6 +195,15 @@ public class GameClient extends Thread {
                         world.removeOther(id);
                     }
                 });
+
+                break;
+
+            case "READY":
+                ready[id] = true;
+
+                if (id == myId) {
+                    guide = "他の参加者を待っています";
+                }
 
                 break;
 
@@ -219,10 +248,27 @@ public class GameClient extends Thread {
         for (int i = 1; i < players.length; i++) {
 
             if (players[i]) {
+
                 list += " " + i + "P";
+
+                if (ready[i] && !running) {
+                    list += "(済)";
+                }
             }
         }
 
         status = "自分 " + myId + "P    参加中" + list;
+    }
+
+    public void requestReady() {
+        requested = true;
+    }
+
+    public boolean isRunning() {
+        return running;
+    }
+
+    public String getGuide() {
+        return guide;
     }
 }
