@@ -169,11 +169,15 @@ public class GameServer {
 
 
     // レース中のみ移動情報を送信する
-    public synchronized void move(String message) {
+    public synchronized void move(int id, int x, int y) {
 
-        if (room.running) {
-            broadcast(message);
+        if (!room.running) {
+            return;
         }
+
+        broadcast(
+            "MOVE " + id + " " + x + " " + y
+        );
     }
 
 

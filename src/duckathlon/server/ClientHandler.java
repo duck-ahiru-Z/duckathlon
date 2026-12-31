@@ -89,9 +89,7 @@ private void receive(String message) {
         return;
     }
 
-    server.move(
-        "MOVE " + playerId + " " + x + " " + y
-    );
+    server.move(playerId, x, y);
 }
 
     // クライアントにメッセージを送信する
