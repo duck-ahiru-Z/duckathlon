@@ -30,6 +30,9 @@ public class GameClient extends Thread {
     // 接続状況
     private volatile String status = "接続中";
 
+    // ゴールしたプレイヤーの順位とタイム
+    private volatile String results = "";
+
     public GameClient(GameWorld world) {
         this.world = world;
     }
@@ -196,6 +199,12 @@ public class GameClient extends Thread {
         }
 
         // 移動情報
+        if (line.startsWith("FINISH ")) {
+
+            receiveFinish(data);
+
+            return;
+        }
         if (line.startsWith("MOVE ")) {
             receiveMove(line, data);
             return;
@@ -287,7 +296,7 @@ public class GameClient extends Thread {
 
                 list += " " + i + "P";
 
-                if (ready[i] && !running) {
+                if (ready[i] && !running && results.isEmpty()) {
                     list += "(済)";
                 }
             }
@@ -306,5 +315,43 @@ public class GameClient extends Thread {
 
     public String getGuide() {
         return guide;
+    }
+
+    public String getResults() {
+        return results;
+    }
+
+    //ゴールの処理
+    private void receiveFinish(String[] data) {
+
+        if (data.length != 4
+                || !validId(data[1])
+                || !validId(data[2])
+                || !data[3].matches("[0-9]{1,13}")) {
+
+            return;
+        }
+
+        int id = Integer.parseInt(data[1]);
+
+        long time = Long.parseLong(data[3]);
+
+        String seconds = String.format(
+            java.util.Locale.ROOT,
+            "%.2f",
+            time / 1000.0
+        );
+
+        results += data[2] + "位  "
+            + id + "P  "
+            + seconds + "秒\n";
+
+        // 自分がゴールした場合
+        if (id == myId) {
+
+            running = false;
+
+            guide = "ゴール！ " + data[2] + "位";
+        }
     }
 }
