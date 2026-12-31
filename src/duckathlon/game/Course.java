@@ -96,6 +96,8 @@ public class Course {
 
             obstacles[i].draw(g, groundY);
         }
+
+        drawGoal(g, groundY);
     }
 
     // 指定した区間に地面を描画する
@@ -123,5 +125,38 @@ public class Course {
         for (int x = start + 20; x < end - 30; x += 90) {
             g.fillRect(x, groundY + 35, 25, 8);
         }
+    }
+
+
+    // ゴールの旗を描画する
+    private void drawGoal(Graphics2D g, int y) {
+
+        int x = GameConstants.GOAL_X;
+
+        // 旗の棒
+        g.setColor(Color.BLACK);
+        g.fillRect(x, y - 150, 4, 150);
+
+        // チェッカーフラッグ
+        for (int row = 0; row < 4; row++) {
+
+            for (int col = 0; col < 6; col++) {
+
+                g.setColor(
+                    (row + col) % 2 == 0
+                    ? Color.BLACK : Color.WHITE
+                );
+
+                g.fillRect(
+                    x + 4 + col * 10,
+                    y - 150 + row * 10,
+                    10, 10
+                );
+            }
+        }
+
+        // ゴールライン
+        g.setColor(Color.WHITE);
+        g.fillRect(x, y, 4, 15);
     }
 }

@@ -10,4 +10,7 @@ public class GameConstants {
 
     // コース全体の横幅
     public static final int COURSE_WIDTH = 3200;
+
+    // ゴール地点
+    public static final int GOAL_X = COURSE_WIDTH - 100;
 }
