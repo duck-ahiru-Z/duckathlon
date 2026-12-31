@@ -185,7 +185,8 @@ public class GameServer {
             int rank = room.finish(id);
 
             broadcast(
-                "FINISH " + id + " " + rank + " 0"
+                "FINISH " + id + " " + rank
+                + " " + room.elapsedMillis()
             );
         }
 

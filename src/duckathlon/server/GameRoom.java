@@ -16,6 +16,9 @@ public class GameRoom {
     // ゴールした人数
     private int finishCount;
 
+    // レースの開始時刻
+    private long startTime;
+
     // レースを開始できるか確認する
     boolean canStart(ClientHandler[] players) {
 
@@ -61,5 +64,15 @@ public class GameRoom {
         finishCount = 0;
 
         running = true;
+
+        startTime = System.nanoTime();
+
+    }
+
+    // レース開始からの経過時間をミリ秒で返す
+    public long elapsedMillis() {
+
+        return (System.nanoTime() - startTime)
+            / 1_000_000;
     }
 }
