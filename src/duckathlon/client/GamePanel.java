@@ -14,6 +14,8 @@ public class GamePanel extends JPanel {
     // サーバーとの通信を管理する
     private final GameClient client;
 
+    
+
     public GamePanel() {
         // 画面の基本設定
         setPreferredSize(new Dimension(960, 600));//画面の大きさ

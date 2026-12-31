@@ -124,6 +124,8 @@ public class GameServer {
 
         broadcast("LEAVE " + playerId);
 
+        checkEnd();
+
         checkStart();
 
         System.out.println(
@@ -171,7 +173,7 @@ public class GameServer {
     // レース中のみ移動情報を送信する
     public synchronized void move(int id, int x, int y) {
 
-        if (!room.running) {
+        if (!room.running || room.finished(id)) {
             return;
         }
 
@@ -179,7 +181,6 @@ public class GameServer {
             "MOVE " + id + " " + x + " " + y
         );
 
-        // ゴール地点を通過した場合
         if (x >= GameConstants.GOAL_X) {
 
             int rank = room.finish(id);
@@ -188,10 +189,10 @@ public class GameServer {
                 "FINISH " + id + " " + rank
                 + " " + room.elapsedMillis()
             );
+
+            checkEnd();
         }
-
     }
-
 
     // レースの開始条件を確認する
     private void checkStart() {
@@ -265,5 +266,27 @@ public class GameServer {
         }
 
         return true;
+    }
+
+
+    // 参加者全員がゴールしたか確認する
+    private void checkEnd() {
+
+        if (!room.running || room.ended) {
+            return;
+        }
+
+        for (int i = 0; i < players.length; i++) {
+
+            if (players[i] != null
+                    && !room.finished(i + 1)) {
+
+                return;
+            }
+        }
+
+        room.ended = true;
+
+        broadcast("END");
     }
 }

@@ -205,6 +205,16 @@ public class GameClient extends Thread {
 
             return;
         }
+
+        if (line.equals("END")) {
+
+            running = false;
+
+            guide = "レース終了";
+
+            return;
+        }
+
         if (line.startsWith("MOVE ")) {
             receiveMove(line, data);
             return;

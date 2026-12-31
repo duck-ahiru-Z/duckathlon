@@ -4,6 +4,8 @@ import duckathlon.common.GameConstants;
 
 public class GameRoom {
 
+
+
     // プレイヤーごとの準備状態
     final boolean[] ready =
         new boolean[GameConstants.MAX_PLAYERS + 1];
@@ -18,6 +20,9 @@ public class GameRoom {
 
     // レースの開始時刻
     private long startTime;
+
+
+    boolean ended;
 
     // レースを開始できるか確認する
     boolean canStart(ClientHandler[] players) {
@@ -66,6 +71,8 @@ public class GameRoom {
         running = true;
 
         startTime = System.nanoTime();
+
+        ended = false;
 
     }
 
