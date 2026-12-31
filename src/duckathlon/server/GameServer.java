@@ -178,6 +178,17 @@ public class GameServer {
         broadcast(
             "MOVE " + id + " " + x + " " + y
         );
+
+        // ゴール地点を通過した場合
+        if (x >= GameConstants.GOAL_X) {
+
+            int rank = room.finish(id);
+
+            broadcast(
+                "FINISH " + id + " " + rank + " 0"
+            );
+        }
+
     }
 
 
@@ -246,7 +257,7 @@ public class GameServer {
 
         } else {
 
-            room.running = true;
+            room.startRace();
             countdown = null;
 
             broadcast("START");

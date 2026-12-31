@@ -10,6 +10,12 @@ public class GameRoom {
 
     boolean running;
 
+    // 各プレイヤーの着順
+    private final int[] ranks = new int[GameConstants.MAX_PLAYERS + 1];
+
+    // ゴールした人数
+    private int finishCount;
+
     // レースを開始できるか確認する
     boolean canStart(ClientHandler[] players) {
 
@@ -28,5 +34,32 @@ public class GameRoom {
         }
 
         return count >= 2;
+    }
+
+    //ゴール済みかどうかを確認
+    public boolean finished(int id) {
+
+        return ranks[id] != 0;
+    }
+
+
+    // ゴールした順に順位を決定する
+    public int finish(int id) {
+
+        finishCount++;
+
+        ranks[id] = finishCount;
+
+        return finishCount;
+    }
+
+    //レース開始時の初期化
+    public void startRace() {
+
+        java.util.Arrays.fill(ranks, 0);
+
+        finishCount = 0;
+
+        running = true;
     }
 }
