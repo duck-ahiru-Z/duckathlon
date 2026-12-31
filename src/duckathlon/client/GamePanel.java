@@ -96,5 +96,29 @@ public class GamePanel extends JPanel {
                 - g2.getFontMetrics().stringWidth(guide)) / 2;
 
         g2.drawString(guide, x, 220);
+
+
+        // ゴールしたプレイヤーの結果を表示する
+        String results = client.getResults();
+
+        if (!results.isEmpty()) {
+
+            g2.setFont(
+                new Font("SansSerif", Font.BOLD, 16)
+            );
+
+            int y = 35;
+
+            for (String row : results.split("\n")) {
+
+                g2.drawString(
+                    row,
+                    getWidth() - 200,
+                    y
+                );
+
+                y += 24;
+            }
+        }
     }
 }
