@@ -285,7 +285,7 @@ public class GameServer {
             }
         }
 
-        room.ended = true;
+        room.endRace();
 
         broadcast("END");
     }
