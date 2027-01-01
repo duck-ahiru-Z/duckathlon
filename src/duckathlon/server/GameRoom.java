@@ -82,4 +82,13 @@ public class GameRoom {
         return (System.nanoTime() - startTime)
             / 1_000_000;
     }
+
+    // レースを終了して次の準備を受け付ける
+    public void endRace() {
+
+        running = false;
+        ended = true;
+
+        java.util.Arrays.fill(ready, false);
+    }
 }
