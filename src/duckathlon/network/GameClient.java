@@ -16,6 +16,7 @@ public class GameClient extends Thread {
         new boolean[players.length];
 
     private volatile boolean requested;
+    private volatile boolean canReady;
     private volatile boolean running;
 
     private volatile String guide = "";
@@ -56,14 +57,13 @@ public class GameClient extends Thread {
                 socket.getOutputStream(), true
             );
 
-            boolean sent = false;
 
 
             while (!socket.isClosed()) {
 
-                if (requested && !sent) {
+                if (requested) {
                     out.println("READY");
-                    sent = true;
+                    requested = false;
                 }
 
                 String move = latestMove;
@@ -174,6 +174,22 @@ public class GameClient extends Thread {
         // カウントダウン
         if (line.matches("COUNT [1-3]")) {
 
+            if (data[1].equals("3")) {
+
+                results = "";
+
+                SwingUtilities.invokeLater(new Runnable() {
+
+                    @Override
+                    public void run() {
+
+                        world.resetRace();
+
+                        latestMove = null;
+                    }
+                });
+            }
+
             guide = data[1];
 
             return;
@@ -191,6 +207,9 @@ public class GameClient extends Thread {
         if (line.equals("START")) {
 
             guide = "";
+
+            java.util.Arrays.fill(ready, false);
+
             running = true;
 
             updateStatus();
@@ -210,7 +229,13 @@ public class GameClient extends Thread {
 
             running = false;
 
-            guide = "レース終了";
+            java.util.Arrays.fill(ready, false);
+
+            guide = "レース終了　Enterで再戦";
+
+            updateStatus();
+
+            canReady = true;
 
             return;
         }
@@ -231,6 +256,7 @@ public class GameClient extends Thread {
 
             case "WELCOME":
                 myId = id;
+                canReady = true;
                 guide = "Enterで準備完了";
                 players[id] = true;
                 break;
@@ -306,7 +332,7 @@ public class GameClient extends Thread {
 
                 list += " " + i + "P";
 
-                if (ready[i] && !running && results.isEmpty()) {
+                if (ready[i] && !running) {
                     list += "(済)";
                 }
             }
@@ -316,7 +342,13 @@ public class GameClient extends Thread {
     }
 
     public void requestReady() {
-        requested = true;
+
+        if (canReady) {
+
+            canReady = false;
+
+            requested = true;
+        }
     }
 
     public boolean isRunning() {
