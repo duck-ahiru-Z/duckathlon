@@ -19,8 +19,10 @@ public class GameWorld {
 
     // ゲームの初期設定
     public GameWorld() {
-        duck = new Duck(Duck.START_X, 400);
+
         course = new Course();
+
+        resetRace();
     }
 
     // ゲームの状態を更新する
@@ -211,5 +213,17 @@ public class GameWorld {
     public void removeOther(int id) {
 
         others[id] = null;
+    }
+
+
+
+    // レース開始前の状態に戻す
+    public void resetRace() {
+
+        duck = new Duck(Duck.START_X, 400);
+
+        cameraX = 0;
+
+        java.util.Arrays.fill(others, null);
     }
 }
