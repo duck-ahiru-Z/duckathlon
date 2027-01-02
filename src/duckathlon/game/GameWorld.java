@@ -226,4 +226,17 @@ public class GameWorld {
 
         java.util.Arrays.fill(others, null);
     }
+
+
+    // スタート地点からの進捗率を求める
+    public int getProgress() {
+
+        double distance = duck.getX() - Duck.START_X;
+
+        int length = GameConstants.GOAL_X - Duck.START_X;
+
+        int percent = (int)(distance * 100 / length);
+
+        return Math.max(0, Math.min(100, percent));
+    }
 }
