@@ -75,6 +75,9 @@ public class GamePanel extends JPanel {
         timer.start();
     }
 
+
+
+
     @Override
     protected void paintComponent(Graphics g) {
 
@@ -82,39 +85,51 @@ public class GamePanel extends JPanel {
 
         Graphics2D g2 = (Graphics2D) g;
 
-        // ゲーム画面の描画
         world.draw(g2, getWidth(), getHeight());
 
-        // 接続状況の表示
         g2.setColor(Color.BLACK);
         g2.drawString(client.getStatus(), 20, 135);
 
-        // レース中の経過時間
         if (client.isRunning()) {
-
-            long ms = client.getElapsedMillis();
-
-            String time = String.format(
-                "%02d:%02d.%02d",
-                ms / 60000,
-                ms / 1000 % 60,
-                ms / 10 % 100
-            );
-
-            g2.setFont(
-                new Font("Monospaced", Font.BOLD, 24)
-            );
-
-            int width = g2.getFontMetrics().stringWidth(time);
-
-            g2.drawString(
-                time,
-                (getWidth() - width) / 2,
-                40
-            );
+            drawTime(g2);
+            drawProgress(g2);
         }
 
-        // コースの進捗ゲージ
+        drawGuide(g2);
+
+        drawResults(g2);
+    }
+
+    // 経過時間の表示
+    private void drawTime(Graphics2D g2) {
+
+        long ms = client.getElapsedMillis();
+
+        String time = String.format(
+            "%02d:%02d.%02d",
+            ms / 60000,
+            ms / 1000 % 60,
+            ms / 10 % 100
+        );
+
+        g2.setColor(Color.BLACK);
+
+        g2.setFont(
+            new Font("Monospaced", Font.BOLD, 24)
+        );
+
+        int width = g2.getFontMetrics().stringWidth(time);
+
+        g2.drawString(
+            time,
+            (getWidth() - width) / 2,
+            40
+        );
+    }
+
+    // コースの進捗表示
+    private void drawProgress(Graphics2D g2) {
+
         int left = getWidth() / 2 - 100;
 
         g2.setColor(Color.WHITE);
@@ -128,39 +143,51 @@ public class GamePanel extends JPanel {
 
         g2.setColor(Color.BLACK);
         g2.drawRect(left, 50, 200, 8);
+    }
 
-        // 待機中の案内を表示する
-        g2.setFont(new Font("SansSerif", Font.BOLD, 28));
+    // 待機中やカウントダウンの案内
+    private void drawGuide(Graphics2D g2) {
+
+        g2.setColor(Color.BLACK);
+
+        g2.setFont(
+            new Font("SansSerif", Font.BOLD, 28)
+        );
 
         String guide = client.getGuide();
 
         int x = (getWidth()
-                - g2.getFontMetrics().stringWidth(guide)) / 2;
+            - g2.getFontMetrics().stringWidth(guide)) / 2;
 
         g2.drawString(guide, x, 220);
+    }
 
+    // ゴールしたプレイヤーの結果
+    private void drawResults(Graphics2D g2) {
 
-        // ゴールしたプレイヤーの結果を表示する
         String results = client.getResults();
 
-        if (!results.isEmpty()) {
+        if (results.isEmpty()) {
+            return;
+        }
 
-            g2.setFont(
-                new Font("SansSerif", Font.BOLD, 16)
+        g2.setColor(Color.BLACK);
+
+        g2.setFont(
+            new Font("SansSerif", Font.BOLD, 16)
+        );
+
+        int y = 35;
+
+        for (String row : results.split("\n")) {
+
+            g2.drawString(
+                row,
+                getWidth() - 200,
+                y
             );
 
-            int y = 35;
-
-            for (String row : results.split("\n")) {
-
-                g2.drawString(
-                    row,
-                    getWidth() - 200,
-                    y
-                );
-
-                y += 24;
-            }
+            y += 24;
         }
     }
 }
