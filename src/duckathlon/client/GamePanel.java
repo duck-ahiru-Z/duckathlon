@@ -89,6 +89,31 @@ public class GamePanel extends JPanel {
         g2.setColor(Color.BLACK);
         g2.drawString(client.getStatus(), 20, 135);
 
+        // レース中の経過時間
+        if (client.isRunning()) {
+
+            long ms = client.getElapsedMillis();
+
+            String time = String.format(
+                "%02d:%02d.%02d",
+                ms / 60000,
+                ms / 1000 % 60,
+                ms / 10 % 100
+            );
+
+            g2.setFont(
+                new Font("Monospaced", Font.BOLD, 24)
+            );
+
+            int width = g2.getFontMetrics().stringWidth(time);
+
+            g2.drawString(
+                time,
+                (getWidth() - width) / 2,
+                40
+            );
+        }
+
         // 待機中の案内を表示する
         g2.setFont(new Font("SansSerif", Font.BOLD, 28));
 

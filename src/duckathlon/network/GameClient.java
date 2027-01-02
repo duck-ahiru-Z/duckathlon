@@ -34,6 +34,9 @@ public class GameClient extends Thread {
     // ゴールしたプレイヤーの順位とタイム
     private volatile String results = "";
 
+    // クライアント側の表示用開始時刻
+    private volatile long startTime;
+
     public GameClient(GameWorld world) {
         this.world = world;
     }
@@ -209,6 +212,8 @@ public class GameClient extends Thread {
             guide = "";
 
             java.util.Arrays.fill(ready, false);
+
+            startTime = System.nanoTime();
 
             running = true;
 
@@ -395,5 +400,12 @@ public class GameClient extends Thread {
 
             guide = "ゴール！ " + data[2] + "位";
         }
+    }
+
+
+    public long getElapsedMillis() {
+
+        return (System.nanoTime() - startTime)
+            / 1_000_000;
     }
 }
