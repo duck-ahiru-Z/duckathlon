@@ -114,6 +114,21 @@ public class GamePanel extends JPanel {
             );
         }
 
+        // コースの進捗ゲージ
+        int left = getWidth() / 2 - 100;
+
+        g2.setColor(Color.WHITE);
+        g2.fillRect(left, 50, 200, 8);
+
+        g2.setColor(new Color(0xF18B00));
+        g2.fillRect(
+            left, 50,
+            world.getProgress() * 2, 8
+        );
+
+        g2.setColor(Color.BLACK);
+        g2.drawRect(left, 50, 200, 8);
+
         // 待機中の案内を表示する
         g2.setFont(new Font("SansSerif", Font.BOLD, 28));
 
